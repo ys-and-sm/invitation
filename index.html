@@ -19,7 +19,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Allura&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&display=swap">
 <script>
-(function(){var d=document.documentElement,k='ys-opened-v6',show=true;
+(function(){var d=document.documentElement,k='ys-opened-v7',show=true;
 try{if(localStorage.getItem(k))show=false}catch(e){}
 try{if(matchMedia('(prefers-reduced-motion: reduce)').matches)show=false}catch(e){}
 if(show)d.classList.add('show-opening');
@@ -116,7 +116,7 @@ html:not([data-preview=on]) .draft,html:not([data-preview=on]) .pv-only{display:
 .op-top{text-align:center;margin-bottom:38px;transition:opacity .5s ease}
 .op-top .wd{font:400 28px/1 var(--script);color:var(--op-ink);opacity:.8}
 .op-top .nm{margin-top:8px;font:400 clamp(32px,10vw,42px)/1.15 var(--script);color:var(--op-ink);white-space:nowrap}
-.op-top .dt{margin-top:10px;font:500 14px/1 var(--en);letter-spacing:.24em;color:var(--op-ink);opacity:.75}
+.op-top .dt{margin-top:16px;font:600 28px/1 var(--en);font-variant-numeric:lining-nums;letter-spacing:.08em;color:var(--op-ink);white-space:nowrap}
 .env-wrap{position:relative;transition:transform 1s ease}
 #opening.fade .env-wrap{transform:scale(1.04)}
 .env{position:relative;display:block;width:min(78vw,310px);aspect-ratio:3/2;padding:0;border:0;background:none;perspective:1100px}
@@ -665,7 +665,7 @@ const html=document.documentElement;
 const PREVIEW=html.dataset.preview==='on';
 const WEDDING={y:2027,m:5,d:8};
 const VENUE={name:'파주 헤이리 웨딩마을',addr:'경기도 파주시 탄현면 헤이리마을길 76-12'};
-const OPEN_KEY='ys-opened-v6';
+const OPEN_KEY='ys-opened-v7';
 
 /* ───── 응답 저장 (구글 시트 + Apps Script 웹 앱) ─────
    apps-script/Code.gs 를 배포한 뒤 나오는 웹 앱 주소를 넣으세요. 비어 있으면 '미리보기'로 동작해요(저장 안 됨). */
