@@ -333,8 +333,6 @@ html:not([data-preview=on]) .draft,html:not([data-preview=on]) .pv-only{display:
 .map-legend{display:flex;justify-content:center;flex-wrap:wrap;gap:2px 14px;margin:6px 0 0;font-size:12px;color:var(--sub)}
 .map-legend i{display:inline-block;width:11px;height:11px;margin-right:5px;vertical-align:-1px;background:var(--ink2);border-radius:2px}
 .map-legend i.v{background:var(--acc);border-radius:50%}
-.map-legend i.pk{width:15px;height:15px;border-radius:50%;background:var(--acc);color:#fff;font:600 10px/15px var(--en);font-style:normal;text-align:center;vertical-align:-2px}
-.pmap{margin-top:14px}
 .map .pk circle{fill:var(--acc)}.map .pk text{fill:#fff}
 .zoom{display:flex;margin:10px auto 0;align-items:center;gap:5px;min-height:34px;padding:0 11px;border:0;border-radius:999px;background:rgba(255,255,255,.95);box-shadow:0 2px 8px rgba(0,0,0,.1);font:400 12px/1 var(--kr);color:var(--ink2)}
 .zoom .ic{width:15px;height:15px}
@@ -411,12 +409,9 @@ html:not([data-preview=on]) .draft,html:not([data-preview=on]) .pv-only{display:
       <p class="note">대형버스는 7번 게이트 큰길 도로변에 주차 후 걸어서 오시면 됩니다.</p>
     </div></div>
     <div class="tr"><span class="ib"><svg class="ic"><use href="#i-park"/></svg></span><div>
-      <h3>주차<span class="draft">예식장 확인 후 확정</span></h3>
+      <h3>주차</h3>
       <p><b>주차는 웨딩마을 주소 찍고 오시면 주차 모두 가능합니다.</b></p>
-      <p>헤이리마을 공용 주차장은 무료로 이용하실 수 있습니다.</p>
-      <p>주말에 붐빌 때는 <b>8번 · 9번 · 10번 게이트</b> 쪽 주차 공간을 이용해 주세요.</p>
     </div></div>
-    <figure class="map pmap" id="parkMap"><figcaption class="map-legend"><span><i class="pk">P</i>주말 혼잡 시 주차 게이트</span><span><i class="v"></i>예식장</span></figcaption></figure>
   </div>
 </section>
 
@@ -797,16 +792,11 @@ renderDday();setInterval(renderDday,60e3);
   $('#ics').href='data:text/calendar;charset=utf-8,'+encodeURIComponent(ics);
 }
 
-/* 지도 게이트: 길 안내 약도 + 주차 약도 */
+/* 지도 게이트: 길 안내 약도 */
 {
   const G=[[1,383,318],[2,383,280],[3,383,242],[4,383,187],[5,412,143],[6,452,143],[7,533,143],[8,757,140],[9,768,224],[10,752,302]];
-  const park=$('#mapSvg').cloneNode(true);
-  park.removeAttribute('id');
-  park.setAttribute('aria-label','주차 안내 약도. 주말에 붐빌 때는 8번, 9번, 10번 게이트 쪽 주차 공간을 이용합니다.');
-  $('#parkMap').prepend(park);
   const draw=(svg,hiSet,pSet)=>{svg.querySelector('.gates').innerHTML=G.map(([n,x,y])=>{const hi=hiSet.includes(n);return `<rect class="${hi?'gh':'gn'}" x="${x-15}" y="${y-15}" width="30" height="30" rx="5" stroke-width="1.2"/><text class="${hi?'ght':'gnt'}" x="${x}" y="${y+7}">${n}</text>`+(pSet.includes(n)?`<g class="pk"><circle cx="${x+19}" cy="${y-17}" r="12"/><text x="${x+19}" y="${y-11}" font-size="17">P</text></g>`:'')}).join('')};
   draw($('#mapSvg'),[7,8],[]);
-  draw(park,[],[8,9,10]);
 }
 
 
