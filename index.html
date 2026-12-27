@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko" data-preview="on">
+<html lang="ko">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -86,7 +86,6 @@ html:not([data-preview=on]) .draft,html:not([data-preview=on]) .pv-only{display:
   <symbol id="i-people" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><circle cx="16.5" cy="9" r="2.6"/><path d="M3 19.5a6 6 0 0 1 12 0M14.5 14.6a4.8 4.8 0 0 1 6.5 4.4"/></symbol>
   <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></symbol>
   <symbol id="i-out" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></symbol>
-  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M12 4C7 4 3 7.2 3 11.2c0 2.6 1.7 4.8 4.3 6.1L6.5 21l4-2.6c.5.1 1 .1 1.5.1 5 0 9-3.2 9-7.2S17 4 12 4z"/></symbol>
   <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
   <symbol id="i-zoom" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.3-4.3M11 8.5v5M8.5 11h5"/></symbol>
 </svg>
@@ -636,11 +635,9 @@ html:not([data-preview=on]) footer{padding-bottom:36px}
     <p class="dt">May 8, 2027</p>
   </div>
   <div class="share">
-    <button class="btn btn-solid" type="button" id="kakao"><svg class="ic"><use href="#i-chat"/></svg>카카오톡으로 공유하기</button>
-    <button class="btn" type="button" id="copyLink"><svg class="ic"><use href="#i-link"/></svg>청첩장 링크 복사하기</button>
+    <button class="btn btn-solid" type="button" id="copyLink"><svg class="ic"><use href="#i-link"/></svg>청첩장 링크 복사하기</button>
     <a class="btn" href="#cover" id="toTop"><svg class="ic"><use href="#i-up"/></svg>처음으로</a>
   </div>
-  <p class="pv-only" style="margin:10px 0 0;font-size:12px"><span class="draft" style="margin:0">카카오톡 공유는 카카오 앱 키 연결 후 동작 · 지금은 링크 복사로 대체</span></p>
 </section>
 <footer>YEONSEOK &amp; SOOMIN · 2027</footer>
 </main>
@@ -988,11 +985,6 @@ renderDday();setInterval(renderDday,60e3);
     const ok=await copy(location.href);
     toast(ok?'청첩장 링크를 복사했어요':'복사가 되지 않았어요. 주소창의 링크를 길게 눌러 복사해 주세요');
   };
-  /* TODO(배포): Kakao.init('JavaScript 키') 후 Kakao.Share.sendDefault(...) 사용, 실패 시 링크 복사 */
-  $('#kakao').addEventListener('click',()=>{
-    if(window.Kakao&&Kakao.isInitialized&&Kakao.isInitialized()){try{Kakao.Share.sendScrap({requestUrl:location.href});return}catch(e){}}
-    share();
-  });
   $('#copyLink').addEventListener('click',share);
   $('#toTop').addEventListener('click',e=>{e.preventDefault();window.scrollTo({top:0,behavior:'smooth'})});
 }
