@@ -362,7 +362,7 @@ html:not([data-preview=on]) .draft,html:not([data-preview=on]) .pv-only{display:
     </div>
   </div>
   <figure class="map rv">
-    <svg id="mapSvg" viewBox="280 58 590 342" role="img" aria-label="헤이리마을 약도. 7번 게이트로 들어와 직진한 뒤 악기박물관에서 좌회전하면 오른편에 예식장이 있습니다. 버스는 8번 게이트에서 내립니다.">
+    <svg id="mapSvg" viewBox="280 58 590 342" role="img" aria-label="헤이리마을 약도. 7번 게이트로 들어와 직진한 뒤 악기박물관에서 좌회전하면 오른편에 예식장이 있습니다. 버스에서 내리면 8번이나 9번 게이트로 들어옵니다.">
       <g fill="none">
         <path d="M383 72V355M383 143H597M383 242H597M383 280H597M383 318H703M425 143V345M490 143V345M703 172V355" class="rd" stroke-width="9"/>
         <path class="rd2" d="M383 187H597M597 96V355" stroke-width="13"/>
@@ -384,7 +384,7 @@ html:not([data-preview=on]) .draft,html:not([data-preview=on]) .pv-only{display:
         <text x="648" y="188">파주 헤이리</text><text x="648" y="214">웨딩마을</text>
       </g>
     </svg>
-    <figcaption class="map-legend"><span><i></i>7 자가용 진입</span><span><i></i>8 버스 하차</span><span><i class="v"></i>예식장</span></figcaption>
+    <figcaption class="map-legend"><span><i></i>7 자가용 진입</span><span><i></i>8·9 버스 하차 후 입구</span><span><i class="v"></i>예식장</span></figcaption>
     <button class="zoom" type="button" id="openMap"><svg class="ic"><use href="#i-zoom"/></svg>원본 약도 크게 보기</button>
   </figure>
   <div class="rv">
@@ -397,8 +397,9 @@ html:not([data-preview=on]) .draft,html:not([data-preview=on]) .pv-only{display:
   <div class="how rv">
     <div class="tr"><span class="ib"><svg class="ic"><use href="#i-bus"/></svg></span><div>
       <h3>버스</h3>
-      <p><b>2200, 2200-1번</b> 좌석버스<br>합정역 1번 출구 → 파주출판단지 → 헤이리 8번 게이트 하차 <span class="note">(배차 간격이 깁니다)</span></p>
-      <p><b>900번</b> 시내버스<br>일산현대백화점 → 대화역 → 금촌역 → 민들레병원 하차, 길 건너 8번 게이트로 들어와 오른쪽 길로 200~300m</p>
+      <p><b>2200, 2200-1번</b> 좌석버스<br>합정역 1번 출구 → 파주출판단지<br>→ <b>법흥3리.헤이리커뮤니티하우스</b> 하차<br>→ <b>8번·9번 게이트</b>로 입장<br><span class="note">배차 간격이 깁니다.</span></p>
+      <p><b>900번</b> 시내버스<br>일산현대백화점 → 대화역 → 금촌역<br>→ <b>민들레병원</b> 하차<br>→ 길 건너편 <b>8번·9번 게이트</b>로 입장</p>
+      <p>게이트로 들어온 뒤 <b>웨딩마을 안내판</b>을 따라 들어오시면 됩니다.</p>
     </div></div>
     <div class="tr"><span class="ib p"><svg class="ic"><use href="#i-car"/></svg></span><div>
       <h3>자가용</h3>
@@ -791,7 +792,7 @@ renderDday();setInterval(renderDday,60e3);
 {
   const G=[[1,383,318],[2,383,280],[3,383,242],[4,383,187],[5,412,143],[6,452,143],[7,533,143],[8,757,140],[9,768,224],[10,752,302]];
   const draw=(svg,hiSet,pSet)=>{svg.querySelector('.gates').innerHTML=G.map(([n,x,y])=>{const hi=hiSet.includes(n);return `<rect class="${hi?'gh':'gn'}" x="${x-15}" y="${y-15}" width="30" height="30" rx="5" stroke-width="1.2"/><text class="${hi?'ght':'gnt'}" x="${x}" y="${y+7}">${n}</text>`+(pSet.includes(n)?`<g class="pk"><circle cx="${x+19}" cy="${y-17}" r="12"/><text x="${x+19}" y="${y-11}" font-size="17">P</text></g>`:'')}).join('')};
-  draw($('#mapSvg'),[7,8],[]);
+  draw($('#mapSvg'),[7,8,9],[]);
 }
 
 
