@@ -95,7 +95,6 @@ function colLetter_(n) {
 function doGet(e) {
   try {
     const p = (e && e.parameter) || {};
-    if (p.action === 'photo_status') return json_({ ok: true, open: photoOpen_() });
     if (p.action === 'guestbook_list') return json_(guestbookList_(Number(p.limit) || 5, Number(p.offset) || 0));
     return json_({ ok: true });
   } catch (err) {
@@ -107,9 +106,8 @@ function doPost(e) {
   try {
     const body = JSON.parse((e && e.postData && e.postData.contents) || '{}');
     if (body.website) return json_({ ok: true });        // 자동 입력 봇(숨긴 칸을 채움)은 조용히 무시
-    const d = body.data || {};
-    if (body.action === 'photo_add') return json_(photoAdd_(d));   // 사진은 따로 제한
     rateLimit_();
+    const d = body.data || {};
     switch (body.action) {
       case 'rsvp':             return json_(saveRsvp_(d));
       case 'guestbook_add':    return json_(guestbookAdd_(d));
@@ -332,93 +330,4 @@ function guestbookDelete_(d) {
     sh.deleteRow(i + 2);
     return { ok: true };
   });
-}
-
-/* ───────────── 당일 하객 촬영 사진 ─────────────
-   [프로젝트 설정 > 스크립트 속성]의 PHOTO_FOLDER_ID 폴더에 사진을 저장해요. (폴더 ID는 공개 코드에 적지 않기)
-   속성이 없으면 이 시트가 들어 있는 폴더 안에 PHOTO.FOLDER 폴더를 만들어요.
-   - 처음 한 번 photoSetup 을 [실행]하고 드라이브 권한을 허용해야 해요. (허용 전에 새 버전을 배포하지 않기)
-   - 예식 당일부터 PHOTO.CLOSE 까지만 받아요. 미리 시험할 땐 photoTestOn 을 실행하면 30분 동안 열려요. */
-const PHOTO = {
-  FOLDER: '당일 하객 촬영 사진',
-  OPEN: '2027-05-08T00:00:00+09:00',
-  CLOSE: '2027-06-08T00:00:00+09:00',
-  MAX: 20 * 1024 * 1024,          // 한 장 20MB
-  PER_MINUTE: 150,
-  KEEP_FREE: 500 * 1024 * 1024,   // 드라이브 여유가 500MB보다 적으면 받지 않음
-};
-
-function photoSetup() {
-  const f = photoFolder_();
-  Logger.log('저장 폴더: ' + f.getName() + ' / ' + f.getUrl());
-  Logger.log('드라이브 남은 용량(GB): ' + ((DriveApp.getStorageLimit() - DriveApp.getStorageUsed()) / 1073741824).toFixed(1));
-  return '사진 설정 완료';
-}
-
-function photoTestOn() {
-  PropertiesService.getScriptProperties().setProperty('PHOTO_TEST_UNTIL', String(Date.now() + 30 * 60000));
-}
-
-function photoOpen_() {
-  const now = Date.now();
-  if (now >= Date.parse(PHOTO.OPEN) && now < Date.parse(PHOTO.CLOSE)) return true;
-  return now < Number(PropertiesService.getScriptProperties().getProperty('PHOTO_TEST_UNTIL') || 0);
-}
-
-function photoFolder_() {
-  const props = PropertiesService.getScriptProperties();
-  const id = props.getProperty('PHOTO_FOLDER_ID');
-  if (id) {
-    const f = DriveApp.getFolderById(id);
-    if (f.isTrashed()) throw new Error('NOT_SET_UP');
-    return f;
-  }
-  return withLock_(() => {
-    const parents = DriveApp.getFileById(SpreadsheetApp.getActiveSpreadsheet().getId()).getParents();
-    if (!parents.hasNext()) throw new Error('NOT_SET_UP');
-    const parent = parents.next();
-    const found = parent.getFoldersByName(PHOTO.FOLDER);
-    const f = found.hasNext() ? found.next() : parent.createFolder(PHOTO.FOLDER);
-    props.setProperty('PHOTO_FOLDER_ID', f.getId());
-    return f;
-  });
-}
-
-// 확장자나 이름이 아니라 파일 앞부분을 보고 진짜 사진인지 확인
-function photoType_(b) {
-  const at = i => (b[i] + 256) % 256;
-  const str = (i, n) => { let s = ''; for (let k = i; k < i + n; k++) s += String.fromCharCode(at(k)); return s; };
-  if (b.length < 16) return null;
-  if (at(0) === 0xFF && at(1) === 0xD8 && at(2) === 0xFF) return ['image/jpeg', 'jpg'];
-  if (at(0) === 0x89 && str(1, 3) === 'PNG') return ['image/png', 'png'];
-  if (str(0, 4) === 'RIFF' && str(8, 4) === 'WEBP') return ['image/webp', 'webp'];
-  if (str(4, 4) === 'ftyp' && /^(heic|heix|heim|heis|hevc|mif1|msf1)$/.test(str(8, 4))) return ['image/heic', 'heic'];
-  return null;
-}
-
-function photoAdd_(d) {
-  if (!photoOpen_()) throw new Error('PHOTO_CLOSED');
-  const name = text_(d.name, 0, 20).replace(/[^0-9A-Za-z가-힣ㄱ-ㅎㅏ-ㅣ ]/g, '').trim() || '하객';
-  const key = String(d.key || '');
-  if (!/^[0-9a-z-]{8,40}$/.test(key)) throw new Error('INVALID');
-  if (typeof d.file !== 'string' || !d.file) throw new Error('INVALID');
-  if (d.file.length > PHOTO.MAX * 4 / 3 + 8) throw new Error('PHOTO_TOO_BIG');
-
-  const cache = CacheService.getScriptCache();
-  if (cache.get('ph:' + key)) return { ok: true, again: true };   // 연결이 끊겨 다시 보낸 같은 사진
-  const slot = 'phrl:' + Math.floor(Date.now() / 60000);
-  const n = Number(cache.get(slot) || 0) + 1;
-  if (n > PHOTO.PER_MINUTE) throw new Error('BUSY');
-  cache.put(slot, String(n), 120);
-
-  let bytes;
-  try { bytes = Utilities.base64Decode(d.file); } catch (e) { throw new Error('INVALID'); }
-  const type = photoType_(bytes);
-  if (!type) throw new Error('PHOTO_TYPE');
-  if (DriveApp.getStorageLimit() - DriveApp.getStorageUsed() < PHOTO.KEEP_FREE + bytes.length) throw new Error('PHOTO_FULL');
-
-  const at = Utilities.formatDate(new Date(), 'Asia/Seoul', 'MMdd_HHmmss');
-  photoFolder_().createFile(Utilities.newBlob(bytes, type[0], `${name}_${at}_${key.slice(0, 6)}.${type[1]}`));
-  cache.put('ph:' + key, '1', 21600);
-  return { ok: true };
 }
