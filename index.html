@@ -45,7 +45,7 @@ window.__closeOpening=function(){d.classList.remove('show-opening','opening-run'
 .t{font-size:calc(1em*var(--fit,1))}
 /* 줄바꿈: 가운데 글은 줄 길이를 고르게, 긴 글은 끝에 한 낱말만 남지 않게 */
 .lead,.far,.addr,.dday,.thanks p,.card p,.gb-empty,.result p,.btn{text-wrap:balance}
-.tr p,.priv p,.f .hint,.chk span{text-wrap:pretty}
+.ii p,.tr p,.priv p,.f .hint,.chk span{text-wrap:pretty}
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--out);color:var(--ink);font:calc(15px*var(--tz,1))/1.85 var(--kr);overflow-x:clip;word-break:keep-all;overflow-wrap:break-word;-webkit-font-smoothing:antialiased}
 .show-opening body{overflow:hidden}
@@ -470,11 +470,6 @@ html:not([data-preview=on]) .draft,html:not([data-preview=on]) .pv-only{display:
 .ii .ib{flex:none;width:38px;height:38px;border-radius:50%;background:var(--tint);color:var(--acc);display:flex;align-items:center;justify-content:center}
 .ii h3{margin:0 0 4px;font:600 calc(14px*var(--tz,1))/1.5 var(--kr)}
 .ii p{margin:0 0 4px;font-size:calc(13.5px*var(--tz,1));line-height:1.8}
-/* 오른쪽 끝 맞춤: 단어 단위로만 줄을 바꾸고 띄어쓰기 간격으로 맞춤 */
-.ii p{text-align:justify;text-justify:inter-word;word-break:keep-all}
-.ii>div{flex:1}
-.ii .ln{display:block;white-space:nowrap}.ii .j{text-align-last:justify}
-@media (max-width:374px){.ii{padding-inline:14px;gap:11px}}
 .ii p:last-child{margin:0}
 </style>
 <section id="info" class="bp">
@@ -830,36 +825,6 @@ renderDday();setInterval(renderDday,60e3);
     for(let i=0;i<5&&(o=over())>1;i++){k*=.995/o;box.style.setProperty('--fit',k.toFixed(4))}
     if(over()>1||k<.4){box.style.setProperty('--fit',1);els.forEach(e=>e.classList.remove('fit'))}
   };
-  /* 예식 안내: 단어 단위로만 줄을 나누고 오른쪽 끝을 맞춤.
-     단어 사이가 가장 고른 줄 나눔을 계산하고, 남는 폭은 자간(최대 0.05em)과 띄어쓰기에 나눠 넣음 */
-  const evenLines=p=>{
-    const t=p.dataset.t||(p.dataset.t=p.textContent.trim().replace(/\s+/g,' '));
-    p.textContent=t;p.style.whiteSpace='nowrap';
-    const W=p.clientWidth,em=parseFloat(getComputedStyle(p).fontSize),n=p.firstChild,rg=document.createRange(),ws=[];
-    let at=0;
-    for(const w of t.split(' ')){rg.setStart(n,at);rg.setEnd(n,at+w.length);const b=rg.getBoundingClientRect();ws.push({w,l:b.left,r:b.right});at+=w.length+1}
-    p.style.whiteSpace='';
-    if(!W)return;
-    const N=ws.length,best=Array(N+1).fill(null);best[N]={c:0};
-    for(let a=N-1;a>=0;a--)for(let z=a;z<N;z++){
-      const chars=ws.slice(a,z+1).reduce((k,x)=>k+x.w.length,z-a),slack=W-(ws[z].r-ws[a].l),last=z===N-1;
-      if(slack<-.03*em*chars)break;
-      if(!best[z+1])continue;
-      let ls=0,gap=0;
-      if(slack<0)ls=slack/chars;
-      else if(!last){ls=Math.min(.05*em,slack/(chars+(z-a)*4));gap=z>a?(slack-ls*chars)/(z-a):slack}
-      const c=best[z+1].c+(gap/em)**3+(last&&z===a?.15:0)+(slack<0?.02:0);
-      if(!best[a]||c<best[a].c)best[a]={c,z,ls,last};
-    }
-    if(!best[0])return;
-    p.textContent='';
-    for(let a=0;a<N;a=best[a].z+1){
-      const b=best[a],e=document.createElement('span');
-      e.className=b.last?'ln':'ln j';e.style.letterSpacing=(b.ls/em).toFixed(4)+'em';
-      e.textContent=ws.slice(a,b.z+1).map(x=>x.w).join(' ');
-      if(a)p.append(' ');p.append(e);
-    }
-  };
   const fitAll=()=>{
     fitLines($('.card'),$$('.card p'));
     fitLines($('.how'),$$('.tr p').filter(p=>p.querySelector('br')));
@@ -870,7 +835,6 @@ renderDday();setInterval(renderDday,60e3);
     fitLines($('.loc-row'),$$('.loc-row .t'));
     fitLines($('.acc'),$$('.acc details[open] .in b'));
     $$('.lead').forEach(e=>fitLines(e,[e]));
-    $$('.ii p').forEach(evenLines);
     ['.far','.addr','.op-top .nm','.op-top .dt','.letter .l1','.names','.cal .wed small','.thanks .en'].forEach(q=>{const e=$(q);if(e)fitLines(e,[e])});
   };
   fitAll();$$('.acc details').forEach(d=>d.addEventListener('toggle',fitAll));addEventListener('resize',fitAll);addEventListener('load',fitAll);
